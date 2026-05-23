@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard — LifeFlow Blood Bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #C0152A; --crimson-deep: #8B0A1A; --crimson-light: #FFF0F0;
+    --ink: #1A0A0C; --ink-soft: #3D1E23; --muted: #9C7A80;
+    --warm-white: #FEFAF9; --surface: #FFF5F5; --border: #e8d8da;
+    --sidebar-w: 260px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--ink); display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w); background: var(--ink); flex-shrink: 0;
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; height: 100vh; z-index: 50;
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    padding: 1.8rem 1.5rem; display: flex; align-items: center; gap: .6rem;
+    font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: white;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .logo-drop { width: 22px; height: 22px; background: var(--crimson); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); flex-shrink: 0; }
+  .sidebar-user {
+    padding: 1.2rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex; align-items: center; gap: .8rem;
+  }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--crimson); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .95rem; flex-shrink: 0;
+  }
+  .sidebar-user .uname { color: white; font-size: .9rem; font-weight: 600; }
+  .sidebar-user .urole { color: rgba(255,255,255,.5); font-size: .75rem; }
+  .sidebar-badge {
+    background: rgba(192,21,42,.3); color: #ff8080;
+    font-size: .7rem; font-weight: 700; padding: .2rem .5rem; border-radius: 4px; margin-left: auto;
+  }
+  nav.sidenav { padding: 1rem 0; flex: 1; }
+  .nav-section { padding: .6rem 1.5rem; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.3); margin-top: .5rem; }
+  .nav-item {
+    display: flex; align-items: center; gap: .8rem;
+    padding: .75rem 1.5rem; color: rgba(255,255,255,.65);
+    text-decoration: none; font-size: .88rem; font-weight: 500;
+    transition: all .2s; cursor: pointer; border: none; background: none; width: 100%;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { color: white; background: rgba(255,255,255,.06); }
+  .nav-item.active { color: white; background: rgba(192,21,42,.2); border-left-color: var(--crimson); }
+  .nav-item .ni-icon { font-size: 1rem; width: 20px; text-align: center; }
+  .sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,.08); }
+  .logout-btn {
+    display: flex; align-items: center; gap: .6rem; color: rgba(255,255,255,.5);
+    font-size: .85rem; cursor: pointer; transition: color .2s; background: none; border: none; width: 100%;
+  }
+  .logout-btn:hover { color: #ff8080; }
+
+  /* MAIN */
+  .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; }
+  .topbar {
+    background: white; border-bottom: 1px solid var(--border);
+    padding: 1.2rem 2rem; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 40;
+  }
+  .topbar h1 { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+  .topbar-right { display: flex; align-items: center; gap: 1rem; }
+  .notif-btn {
+    width: 38px; height: 38px; border-radius: 50%; background: var(--surface);
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; font-size: 1rem;
+  }
+  .notif-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--crimson); }
+
+  .content { padding: 2rem; }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadein .3s ease; }
+  @keyframes fadein { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* STATS GRID */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin-bottom: 2rem; }
+  .stat-card {
+    background: white; border-radius: 16px; padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    display: flex; align-items: center; gap: 1rem;
+    transition: transform .2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card.highlight { background: var(--crimson); }
+  .stat-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--crimson-light); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+  .stat-card.highlight .stat-icon { background: rgba(255,255,255,.2); }
+  .stat-info .num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; line-height: 1; }
+  .stat-info .lbl { font-size: .78rem; color: var(--muted); margin-top: .2rem; }
+  .stat-card.highlight .stat-info .num, .stat-card.highlight .stat-info .lbl { color: white; }
+  .stat-card.highlight .stat-info .lbl { opacity: .8; }
+
+  /* CARDS */
+  .card { background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,.04); margin-bottom: 1.5rem; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+  .card-title { font-size: 1rem; font-weight: 700; }
+  .badge { font-size: .72rem; font-weight: 700; padding: .25rem .7rem; border-radius: 20px; }
+  .badge-pending { background: #fff3cd; color: #856404; }
+  .badge-completed { background: #d1e7dd; color: #0a3622; }
+  .badge-cancelled { background: #f8d7da; color: #842029; }
+  .badge-scheduled { background: #cff4fc; color: #055160; }
+  .badge-stored { background: #d1e7dd; color: #0a3622; }
+  .badge-released { background: #cff4fc; color: #055160; }
+  .badge-reserved { background: #e2d9f3; color: #432874; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: .6rem .8rem; border-bottom: 2px solid var(--surface); text-align: left; }
+  td { padding: .8rem; font-size: .88rem; border-bottom: 1px solid var(--surface); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface); }
+
+  /* FORM INLINE */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-group { margin-bottom: 1rem; }
+  label { display: block; font-size: .82rem; font-weight: 600; color: var(--ink-soft); margin-bottom: .4rem; }
+  input, select, textarea {
+    width: 100%; padding: .75rem .9rem; border-radius: 10px;
+    border: 1.5px solid var(--border);
+    font-family: 'DM Sans', sans-serif; font-size: .92rem; color: var(--ink);
+    background: var(--warm-white); outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--crimson); box-shadow: 0 0 0 3px rgba(192,21,42,.1); }
+  textarea { resize: vertical; min-height: 80px; }
+  .btn-submit {
+    background: var(--crimson); color: white; border: none;
+    padding: .8rem 2rem; border-radius: 50px; font-family: 'DM Sans', sans-serif;
+    font-size: .9rem; font-weight: 700; cursor: pointer; transition: all .2s;
+    box-shadow: 0 3px 14px rgba(192,21,42,.28);
+  }
+  .btn-submit:hover { background: var(--crimson-deep); transform: translateY(-1px); }
+
+  /* Events */
+  .event-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .event-item {
+    border: 1.5px solid var(--border); border-radius: 14px; padding: 1.2rem;
+    transition: border-color .2s;
+  }
+  .event-item:hover { border-color: var(--crimson); }
+  .event-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .8rem; }
+  .event-title { font-size: .95rem; font-weight: 700; }
+  .event-slots { font-size: .78rem; color: var(--muted); background: var(--surface); padding: .2rem .6rem; border-radius: 20px; }
+  .event-meta { font-size: .82rem; color: var(--muted); margin-bottom: .8rem; }
+  .btn-register {
+    width: 100%; background: var(--crimson-light); color: var(--crimson); border: 1px solid rgba(192,21,42,.2);
+    padding: .55rem; border-radius: 8px; font-size: .82rem; font-weight: 700; cursor: pointer;
+    transition: all .2s; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-register:hover { background: var(--crimson); color: white; }
+
+  /* Feedback */
+  .star-row { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .star { font-size: 1.6rem; cursor: pointer; filter: grayscale(1) opacity(.4); transition: filter .1s; }
+  .star.lit { filter: none; }
+
+  /* Alert */
+  .alert { padding: .8rem 1rem; border-radius: 10px; font-size: .88rem; margin-bottom: 1rem; display: none; }
+  .alert.show { display: block; }
+  .alert-success { background: #d1e7dd; color: #0a3622; }
+  .alert-info { background: #cff4fc; color: #055160; }
+
+  /* Timeline */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 1rem; padding-bottom: 1.2rem; position: relative; }
+  .tl-item::before { content: ''; position: absolute; left: 15px; top: 30px; bottom: 0; width: 2px; background: var(--surface); }
+  .tl-item:last-child::before { display: none; }
+  .tl-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--crimson-light); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: .85rem; flex-shrink: 0; }
+  .tl-dot.done { background: var(--crimson); border-color: var(--crimson); color: white; }
+  .tl-text h4 { font-size: .9rem; font-weight: 700; }
+  .tl-text p { font-size: .8rem; color: var(--muted); margin-top: .2rem; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="logo-drop"></div> LifeFlow</div>
+  <div class="sidebar-user">
+    <div class="avatar" id="userAvatar">A</div>
+    <div>
+      <div class="uname" id="sidebarName">Alex Ramos</div>
+      <div class="urole">Donor &amp; Recipient</div>
+    </div>
+    <span class="sidebar-badge">O+</span>
+  </div>
+  <nav class="sidenav">
+    <div class="nav-section">Main</div>
+    <button class="nav-item active" onclick="showPanel('dashboard',this)"><span class="ni-icon">🏠</span> Dashboard</button>
+    <button class="nav-item" onclick="showPanel('profile',this)"><span class="ni-icon">👤</span> My Profile</button>
+
+    <div class="nav-section">Donor</div>
+    <button class="nav-item" onclick="showPanel('appointments',this)"><span class="ni-icon">📅</span> Appointments</button>
+    <button class="nav-item" onclick="showPanel('events',this)"><span class="ni-icon">🎪</span> Blood Drive Events</button>
+    <button class="nav-item" onclick="showPanel('donation-history',this)"><span class="ni-icon">🩸</span> Donation History</button>
+
+    <div class="nav-section">Recipient</div>
+    <button class="nav-item" onclick="showPanel('blood-request',this)"><span class="ni-icon">🏥</span> Request Blood</button>
+    <button class="nav-item" onclick="showPanel('my-requests',this)"><span class="ni-icon">📋</span> My Requests</button>
+
+    <div class="nav-section">Other</div>
+    <button class="nav-item" onclick="showPanel('feedback',this)"><span class="ni-icon">💬</span> Feedback</button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">🚪 Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="topbar-right">
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <a href="index.html" style="font-size:.82rem; color:var(--muted); text-decoration:none;">← Home</a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card highlight">
+          <div class="stat-icon">🩸</div>
+          <div class="stat-info"><div class="num">2</div><div class="lbl">Times Donated</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-info"><div class="num">1</div><div class="lbl">Upcoming Appointment</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏥</div>
+          <div class="stat-info"><div class="num">1</div><div class="lbl">Blood Requests</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏅</div>
+          <div class="stat-info"><div class="num">O+</div><div class="lbl">My Blood Type</div></div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:1.5rem;">
+        <!-- Activity Timeline -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Activity</div></div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot done">✓</div>
+              <div class="tl-text"><h4>Donation Completed — Blood Drive North</h4><p>June 10, 2025 · Legazpi Gym</p></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot done">✓</div>
+              <div class="tl-text"><h4>Account Registered</h4><p>January 1, 2025 · Chapter DB-01</p></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot done">✓</div>
+              <div class="tl-text"><h4>Blood Request Submitted — Central Hospital</h4><p>May 1, 2025 · O+ · 2 units</p></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot">📅</div>
+              <div class="tl-text"><h4>Appointment Scheduled — South District Drive</h4><p>July 1, 2025 · South District Hall</p></div>
+            </div>
+          </div>
+        </div>
+        <!-- Quick actions -->
+        <div>
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="card-header"><div class="card-title">Quick Actions</div></div>
+            <div style="display:flex; flex-direction:column; gap:.7rem;">
+              <button class="btn-submit" style="width:100%;" onclick="showPanel('events', document.querySelector('[onclick*=events]'))">📅 Book Appointment</button>
+              <button class="btn-submit" style="width:100%; background:white; color:var(--crimson); border:1.5px solid var(--crimson); box-shadow:none;" onclick="showPanel('blood-request', document.querySelector('[onclick*=blood-request]'))">🏥 Request Blood</button>
+              <button class="btn-submit" style="width:100%; background:var(--surface); color:var(--ink); box-shadow:none;" onclick="showPanel('feedback', document.querySelector('[onclick*=feedback]'))">💬 Leave Feedback</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.8rem;">🩸 Upcoming Drive</div>
+            <div style="font-size:.88rem; font-weight:700; margin-bottom:.3rem;">South District Blood Drive</div>
+            <div style="font-size:.8rem; color:var(--muted);">July 1, 2025 · 11:00 AM</div>
+            <div style="font-size:.8rem; color:var(--muted);">📍 South District Hall</div>
+            <div style="background:var(--surface); border-radius:8px; padding:.5rem .8rem; font-size:.78rem; color:var(--crimson); font-weight:600; margin-top:.8rem;">Status: Scheduled ✓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="panel" id="panel-profile">
+      <div class="card" style="max-width:640px;">
+        <div class="card-header"><div class="card-title">My Profile</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input value="Alex"></div>
+          <div class="form-group"><label>Last Name</label><input value="Ramos"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Middle Name</label><input value="M"></div>
+          <div class="form-group"><label>Date of Birth</label><input type="date" value="1995-02-10"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Sex</label><select><option selected>Male</option><option>Female</option></select></div>
+          <div class="form-group"><label>Mobile</label><input value="+639171111111"></div>
+        </div>
+        <div class="form-group"><label>Address</label><input value="123 Rizal St, Legazpi"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Email</label><input value="alex.ramos@example.com"></div>
+          <div class="form-group"><label>Chapter</label><select><option selected>Legazpi City (DB-01)</option><option>Albay (DB-02)</option><option>Daraga (DB-03)</option></select></div>
+        </div>
+        <div class="alert alert-success show">✅ Profile last updated on May 23, 2025.</div>
+        <button class="btn-submit" onclick="showAlert(this)">Save Changes</button>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="panel" id="panel-appointments">
+      <div class="card">
+        <div class="card-header"><div class="card-title">My Appointments</div></div>
+        <table>
+          <tr><th>ID</th><th>Event</th><th>Date & Time</th><th>Location</th><th>Status</th></tr>
+          <tr><td>A001</td><td>Blood Drive North</td><td>Jun 10 2025, 09:00</td><td>Legazpi Gym</td><td><span class="badge badge-completed">Completed</span></td></tr>
+          <tr><td>A016</td><td>South District Blood Drive</td><td>Jul 01 2025, 09:00</td><td>South District Hall</td><td><span class="badge badge-scheduled">Scheduled</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- EVENTS -->
+    <div class="panel" id="panel-events">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Upcoming Blood Drive Events</div><span style="font-size:.82rem; color:var(--muted);">Register for an event to book your donation appointment</span></div>
+        <div class="event-list">
+          <div class="event-item">
+            <div class="event-top"><div class="event-title">South District Blood Drive</div><span class="event-slots">60 slots</span></div>
+            <div class="event-meta">📅 July 1, 2025 &nbsp;|&nbsp; 📍 South District Hall &nbsp;|&nbsp; Admin: Mark</div>
+            <button class="btn-register" onclick="bookEvent(this,'South District')">Book Appointment</button>
+          </div>
+          <div class="event-item">
+            <div class="event-top"><div class="event-title">Midtown Donation Marathon</div><span class="event-slots">90 slots</span></div>
+            <div class="event-meta">📅 July 5, 2025 &nbsp;|&nbsp; 📍 Midtown Clinic &nbsp;|&nbsp; Admin: Kiro</div>
+            <button class="btn-register" onclick="bookEvent(this,'Midtown')">Book Appointment</button>
+          </div>
+          <div class="event-item">
+            <div class="event-top"><div class="event-title">Rural Outreach Program</div><span class="event-slots">45 slots</span></div>
+            <div class="event-meta">📅 July 10, 2025 &nbsp;|&nbsp; 📍 Daraga Barangay Hall &nbsp;|&nbsp; Admin: Cydrex</div>
+            <button class="btn-register" onclick="bookEvent(this,'Rural Outreach')">Book Appointment</button>
+          </div>
+        </div>
+        <div class="alert alert-success" id="bookAlert" style="margin-top:1rem;">✅ Appointment booked! Check the Appointments section.</div>
+      </div>
+    </div>
+
+    <!-- DONATION HISTORY -->
+    <div class="panel" id="panel-donation-history">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Donation History</div><span class="badge badge-completed">2 Donations</span></div>
+        <table>
+          <tr><th>Date</th><th>Event</th><th>Location</th><th>Blood Unit</th><th>Status</th></tr>
+          <tr><td>Jun 10, 2025</td><td>Blood Drive North</td><td>Legazpi Gym</td><td>BU01 (O+)</td><td><span class="badge badge-stored">Stored</span></td></tr>
+          <tr><td>Jun 10, 2025</td><td>Blood Drive North</td><td>Legazpi Gym</td><td>BU10 (O+)</td><td><span class="badge badge-stored">Stored</span></td></tr>
+        </table>
+        <div style="background:var(--crimson-light); border-radius:12px; padding:1rem 1.2rem; margin-top:1rem; font-size:.85rem;">
+          <strong>🏅 Milestone:</strong> You've donated <strong>2 times</strong>! Donate 3 more times to earn the Gold Donor badge.
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOOD REQUEST -->
+    <div class="panel" id="panel-blood-request">
+      <div class="card" style="max-width:560px;">
+        <div class="card-header"><div class="card-title">Submit Blood Request</div></div>
+        <div class="alert alert-success" id="reqAlert">✅ Blood request submitted! We'll process it shortly.</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Blood Type Needed</label>
+            <select id="req-blood">
+              <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Units Required</label>
+            <input type="number" id="req-units" min="1" max="10" value="1">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Hospital / Facility Name</label>
+          <input id="req-hospital" placeholder="e.g. Central Hospital, Legazpi">
+        </div>
+        <div class="form-group">
+          <label>Date Needed</label>
+          <input type="date" id="req-date">
+        </div>
+        <div class="form-group">
+          <label>Additional Notes (optional)</label>
+          <textarea placeholder="Medical condition, urgency level, attending physician..."></textarea>
+        </div>
+        <button class="btn-submit" onclick="submitRequest()">🏥 Submit Request</button>
+      </div>
+    </div>
+
+    <!-- MY REQUESTS -->
+    <div class="panel" id="panel-my-requests">
+      <div class="card">
+        <div class="card-header"><div class="card-title">My Blood Requests</div></div>
+        <table id="reqTable">
+          <tr><th>Request ID</th><th>Blood Type</th><th>Units</th><th>Hospital</th><th>Date</th><th>Status</th></tr>
+          <tr><td>RQ01</td><td>O+</td><td>2</td><td>Central Hospital</td><td>May 01, 2025</td><td><span class="badge badge-pending">Pending</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div class="panel" id="panel-feedback">
+      <div class="card" style="max-width:540px;">
+        <div class="card-header"><div class="card-title">Leave Feedback</div></div>
+        <div class="alert alert-success" id="feedbackAlert">✅ Thank you for your feedback!</div>
+        <div class="form-group">
+          <label>Rate Your Experience</label>
+          <div class="star-row" id="stars">
+            <span class="star" onclick="rateStar(1)">★</span>
+            <span class="star" onclick="rateStar(2)">★</span>
+            <span class="star" onclick="rateStar(3)">★</span>
+            <span class="star" onclick="rateStar(4)">★</span>
+            <span class="star" onclick="rateStar(5)">★</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Your Feedback</label>
+          <textarea id="feedbackText" placeholder="Tell us about your donation experience, event organization, staff professionalism..."></textarea>
+        </div>
+        <button class="btn-submit" onclick="submitFeedback()">💬 Submit Feedback</button>
+      </div>
+
+      <div class="card" style="max-width:540px; margin-top:1.5rem;">
+        <div class="card-title" style="margin-bottom:1rem;">Recent Feedback from Our Community</div>
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="background:var(--surface); border-radius:12px; padding:1rem;">
+            <div style="font-size:.82rem; font-weight:700; margin-bottom:.3rem;">Alex R. &nbsp; ⭐⭐⭐⭐⭐</div>
+            <div style="font-size:.85rem; color:var(--ink-soft);">"The donation process was smooth and organized."</div>
+          </div>
+          <div style="background:var(--surface); border-radius:12px; padding:1rem;">
+            <div style="font-size:.82rem; font-weight:700; margin-bottom:.3rem;">Bianca L. &nbsp; ⭐⭐⭐⭐⭐</div>
+            <div style="font-size:.85rem; color:var(--ink-soft);">"Staff were very helpful during my appointment."</div>
+          </div>
+          <div style="background:var(--surface); border-radius:12px; padding:1rem;">
+            <div style="font-size:.82rem; font-weight:700; margin-bottom:.3rem;">Carlo D. &nbsp; ⭐⭐⭐⭐☆</div>
+            <div style="font-size:.85rem; color:var(--ink-soft);">"Waiting time was short and manageable."</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+  let currentPanel = 'dashboard';
+
+  function showPanel(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+    const titles = { dashboard:'Dashboard', profile:'My Profile', appointments:'My Appointments', events:'Blood Drive Events', 'donation-history':'Donation History', 'blood-request':'Request Blood', 'my-requests':'My Requests', feedback:'Feedback' };
+    document.getElementById('pageTitle').textContent = titles[id] || id;
+    currentPanel = id;
+  }
+
+  function bookEvent(btn, name) {
+    btn.textContent = '✓ Booked!';
+    btn.style.background = 'var(--crimson)';
+    btn.style.color = 'white';
+    btn.disabled = true;
+    document.getElementById('bookAlert').classList.add('show');
+  }
+
+  let reqCount = 1;
+  function submitRequest() {
+    const blood = document.getElementById('req-blood').value;
+    const units = document.getElementById('req-units').value;
+    const hospital = document.getElementById('req-hospital').value || 'General Hospital';
+    const date = document.getElementById('req-date').value || '2025-06-01';
+    reqCount++;
+    const rqId = 'RQ' + String(reqCount + 22).padStart(2,'0');
+    const tbody = document.querySelector('#reqTable');
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${rqId}</td><td>${blood}</td><td>${units}</td><td>${hospital}</td><td>${date}</td><td><span class="badge badge-pending">Pending</span></td>`;
+    tbody.appendChild(row);
+    document.getElementById('reqAlert').classList.add('show');
+    setTimeout(() => document.getElementById('reqAlert').classList.remove('show'), 3000);
+  }
+
+  let rating = 0;
+  function rateStar(n) {
+    rating = n;
+    document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('lit', i < n));
+  }
+  function submitFeedback() {
+    const txt = document.getElementById('feedbackText').value;
+    if (!txt) { alert('Please enter your feedback.'); return; }
+    const alert = document.getElementById('feedbackAlert');
+    alert.classList.add('show');
+    document.getElementById('feedbackText').value = '';
+    document.querySelectorAll('.star').forEach(s => s.classList.remove('lit'));
+    setTimeout(() => alert.classList.remove('show'), 3000);
+  }
+
+  function showAlert(btn) {
+    const a = document.querySelector('.alert-success');
+    a.textContent = '✅ Profile updated successfully!';
+    a.classList.add('show');
+    setTimeout(() => a.classList.remove('show'), 2500);
+  }
+
+  function logout() { window.location.href = 'user-login.html'; }
+</script>
+</body>
+</html>

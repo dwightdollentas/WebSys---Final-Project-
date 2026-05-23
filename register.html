@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — LifeFlow Blood Bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/register.css">
+</head>
+<body>
+
+<div class="topnav">
+  <a href="index.html" class="logo"><div class="logo-drop"></div> LifeFlow</a>
+  <a href="user-login.html">Already registered? Sign In →</a>
+</div>
+
+<div class="progress-bar">
+  <div class="steps-row">
+    <div class="prog-step">
+      <div class="prog-circle active" id="pc1">1</div>
+      <div class="prog-label active" id="pl1">Account</div>
+    </div>
+    <div class="prog-line" id="line1"></div>
+    <div class="prog-step">
+      <div class="prog-circle" id="pc2">2</div>
+      <div class="prog-label" id="pl2">Profile</div>
+    </div>
+    <div class="prog-line" id="line2"></div>
+    <div class="prog-step">
+      <div class="prog-circle" id="pc3">3</div>
+      <div class="prog-label" id="pl3">Role</div>
+    </div>
+    <div class="prog-line" id="line3"></div>
+    <div class="prog-step">
+      <div class="prog-circle" id="pc4">4</div>
+      <div class="prog-label" id="pl4">Review</div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- STEP 1: Account -->
+  <div class="step-card active" id="step1">
+    <h2>Create Your Account</h2>
+    <p class="desc">Start by setting up your login credentials and choosing your chapter.</p>
+
+    <div class="form-group">
+      <label>Chapter / Location</label>
+      <div class="chapter-options">
+        <div class="chapter-opt selected" onclick="selectChapter(this,'db_01')">
+          <div class="ch-icon">🏙️</div>
+          <div class="ch-info"><h4>Legazpi City</h4><p>Chapter DB-01 — Admin: Mark</p></div>
+        </div>
+        <div class="chapter-opt" onclick="selectChapter(this,'db_02')">
+          <div class="ch-icon">🌿</div>
+          <div class="ch-info"><h4>Albay</h4><p>Chapter DB-02 — Admin: Kiro</p></div>
+        </div>
+        <div class="chapter-opt" onclick="selectChapter(this,'db_03')">
+          <div class="ch-icon">⛰️</div>
+          <div class="ch-info"><h4>Daraga</h4><p>Chapter DB-03 — Admin: Cydrex</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="reg-email" placeholder="yourname@example.com">
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="Min. 8 characters">
+        <p class="hint">Use letters, numbers & symbols</p>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="reg-pass2" placeholder="Repeat password">
+      </div>
+    </div>
+    <div class="btn-row">
+      <div></div>
+      <button class="btn-next" onclick="goStep(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Profile -->
+  <div class="step-card" id="step2">
+    <h2>Personal Profile</h2>
+    <p class="desc">We need your personal information for your donor/recipient record.</p>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>First Name</label>
+        <input type="text" id="reg-fname" placeholder="Juan">
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input type="text" id="reg-lname" placeholder="Dela Cruz">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Middle Name (optional)</label>
+        <input type="text" id="reg-mname" placeholder="Santos">
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date" id="reg-bdate">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Sex</label>
+        <select id="reg-sex">
+          <option value="">Select sex</option>
+          <option value="M">Male</option>
+          <option value="F">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <input type="tel" id="reg-mobile" placeholder="+63 9XX XXX XXXX">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Complete Address</label>
+      <textarea id="reg-address" placeholder="House no., Street, Barangay, City/Municipality, Albay"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goStep(1)">← Back</button>
+      <button class="btn-next" onclick="goStep(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Role -->
+  <div class="step-card" id="step3">
+    <h2>Choose Your Role</h2>
+    <p class="desc">You can register as a Donor, Recipient, or both. You can always change this later.</p>
+
+    <div class="role-grid">
+      <div class="role-card" id="role-donor" onclick="toggleRole('donor')">
+        <div class="role-check">✓</div>
+        <div class="role-icon">🩸</div>
+        <h3>Blood Donor</h3>
+        <p>Donate blood at scheduled drive events. Your donation can save up to 3 lives.</p>
+      </div>
+      <div class="role-card" id="role-recipient" onclick="toggleRole('recipient')">
+        <div class="role-check">✓</div>
+        <div class="role-icon">🏥</div>
+        <h3>Blood Recipient</h3>
+        <p>Request blood units for medical needs. Submit requests for any blood type.</p>
+      </div>
+    </div>
+
+    <!-- Donor extra fields -->
+    <div class="donor-fields" id="donor-fields">
+      <h4 style="font-size:.9rem; font-weight:700; margin-bottom:1rem;">Donor Information</h4>
+      <div class="form-group">
+        <label>Your Blood Type</label>
+        <div class="blood-options" id="bloodTypeOptions">
+          <div class="blood-opt" onclick="selectBlood(this,'A+')">A+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'A-')">A−</div>
+          <div class="blood-opt" onclick="selectBlood(this,'B+')">B+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'B-')">B−</div>
+          <div class="blood-opt" onclick="selectBlood(this,'AB+')">AB+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'AB-')">AB−</div>
+          <div class="blood-opt" onclick="selectBlood(this,'O+')">O+</div>
+          <div class="blood-opt" onclick="selectBlood(this,'O-')">O−</div>
+        </div>
+      </div>
+      <p style="font-size:.82rem; color:var(--muted);">⚕️ A health screening will be conducted at the blood drive event before donation.</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-back" onclick="goStep(2)">← Back</button>
+      <button class="btn-next" onclick="goStep(4)">Review Registration →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Review -->
+  <div class="step-card" id="step4">
+    <h2>Review Your Details</h2>
+    <p class="desc">Please confirm your information before submitting. You can go back to edit.</p>
+
+    <div class="review-section">
+      <h4>Account</h4>
+      <div class="review-grid">
+        <div class="review-item"><div class="ri-label">Email</div><div class="ri-value" id="rv-email">—</div></div>
+        <div class="review-item"><div class="ri-label">Chapter</div><div class="ri-value" id="rv-chapter">—</div></div>
+      </div>
+    </div>
+    <div class="review-section">
+      <h4>Personal Profile</h4>
+      <div class="review-grid">
+        <div class="review-item"><div class="ri-label">Full Name</div><div class="ri-value" id="rv-name">—</div></div>
+        <div class="review-item"><div class="ri-label">Date of Birth</div><div class="ri-value" id="rv-dob">—</div></div>
+        <div class="review-item"><div class="ri-label">Sex</div><div class="ri-value" id="rv-sex">—</div></div>
+        <div class="review-item"><div class="ri-label">Mobile</div><div class="ri-value" id="rv-mobile">—</div></div>
+        <div class="review-item" style="grid-column:1/-1"><div class="ri-label">Address</div><div class="ri-value" id="rv-address">—</div></div>
+      </div>
+    </div>
+    <div class="review-section">
+      <h4>Role</h4>
+      <div class="review-grid">
+        <div class="review-item"><div class="ri-label">Role(s)</div><div class="ri-value" id="rv-roles">—</div></div>
+        <div class="review-item"><div class="ri-label">Blood Type</div><div class="ri-value" id="rv-blood">—</div></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-back" onclick="goStep(3)">← Back</button>
+      <button class="btn-next" onclick="submitReg()">🩸 Complete Registration</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Success -->
+  <div class="step-card" id="step5">
+    <div class="success-screen">
+      <div class="success-icon">🎉</div>
+      <h2>Registration Complete!</h2>
+      <p>Welcome to the LifeFlow family! Your account has been created successfully. You can now log in to access your dashboard, book appointments, and manage your blood requests.</p>
+      <div class="id-badge" id="new-user-id">User ID: U056</div>
+      <br>
+      <a href="user-login.html" style="display:inline-block; background:var(--crimson); color:white; padding:.9rem 2.5rem; border-radius:50px; text-decoration:none; font-weight:700; font-size:1rem; box-shadow:0 4px 20px rgba(192,21,42,.3);">Sign In to Dashboard →</a>
+      <br><br>
+      <a href="index.html" style="color:var(--muted); font-size:.85rem; text-decoration:none;">← Back to Home</a>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/register.js"></script>
+</body>
+</html>
